@@ -3,7 +3,7 @@ services:
     build: .
     container_name: smartbatch
     ports:
-      - "8000:8000"
+      - "8070:8000"
     volumes:
       - smartbatch-data:/app/data
     environment:
