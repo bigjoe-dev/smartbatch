@@ -10,7 +10,6 @@ import {
   PieChart,
   Pie,
 } from 'recharts'
-import { WEEKLY_WASTE_SUMMARY } from '../../data/wasteLog'
 import { useStore } from '../../store/useStore'
 import type { WasteReason } from '../../types'
 
@@ -45,7 +44,8 @@ function getBarColor(kg: number): string {
 }
 
 export function WeeklyChart() {
-  const chartData = WEEKLY_WASTE_SUMMARY.map((d) => ({
+  const wasteSummary = useStore((s) => s.wasteSummary)
+  const chartData = wasteSummary.map((d) => ({
     day: DAY_LABELS[d.date] ?? d.date.slice(-2),
     kg: d.totalKg,
   }))
@@ -72,7 +72,7 @@ export function WeeklyChart() {
             width={55}
           />
           <Tooltip
-            formatter={(value: number) => [`${value} kg`, 'Waste']}
+            formatter={(value) => [`${value} kg`, 'Waste']}
             contentStyle={{
               borderRadius: 12,
               border: 'none',

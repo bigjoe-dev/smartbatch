@@ -9,9 +9,9 @@ import {
 } from 'recharts'
 import PageHeader from '../components/layout/PageHeader'
 import ConfidenceBadge from '../components/shared/ConfidenceBadge'
-import { DISHES, getDishById } from '../data/dishes'
-import { FORECASTS } from '../data/forecasts'
-import type { DishForecast, ForecastFactor } from '../types'
+import { getDishById } from '../data/dishes'
+import { useStore } from '../store/useStore'
+import type { ForecastFactor } from '../types'
 
 const WEEKDAYS = [
   { key: 'mo', label: 'Mo', date: '16' },
@@ -52,6 +52,8 @@ const FACTOR_CONTRIBUTIONS: Record<string, Array<{ label: string; value: string;
 
 export default function ForecastPage() {
   const navigate = useNavigate()
+  const forecasts = useStore((s) => s.forecasts)
+  const dishes = useStore((s) => s.dishes)
   const [selectedDay, setSelectedDay] = useState('do')
   const [expandedDish, setExpandedDish] = useState<string | null>(null)
 
@@ -96,8 +98,8 @@ export default function ForecastPage() {
 
         {/* Dish forecasts */}
         <div className="space-y-4">
-          {FORECASTS.map((forecast) => {
-            const dish = getDishById(forecast.dishId)
+          {forecasts.map((forecast) => {
+            const dish = getDishById(forecast.dishId, dishes)
             if (!dish) return null
             const isExpanded = expandedDish === forecast.dishId
 

@@ -6,6 +6,7 @@ import StatusChip from '../components/shared/StatusChip'
 import EmptyState from '../components/shared/EmptyState'
 import Toast from '../components/shared/Toast'
 import { getDishById } from '../data/dishes'
+import { useStore } from '../store/useStore'
 import { useToast } from '../hooks/useToast'
 
 interface RedirectEntry {
@@ -34,6 +35,7 @@ const PARTNERS = [
 export default function MealRedirectPage() {
   const navigate = useNavigate()
   const toast = useToast()
+  const dishes = useStore((s) => s.dishes)
   const [items, setItems] = useState<RedirectEntry[]>([
     { id: 'rd1', dishId: 'gemuese-lasagne', trays: 2, portions: 60, timeRemaining: '1h 30m', status: 'available' },
     { id: 'rd2', dishId: 'kartoffelsuppe', trays: 1, portions: 50, timeRemaining: '3h 00m', status: 'available' },
@@ -81,7 +83,7 @@ export default function MealRedirectPage() {
           )}
           <div className="space-y-4">
             {items.map((item) => {
-              const dish = getDishById(item.dishId)
+              const dish = getDishById(item.dishId, dishes)
               return (
                 <div
                   key={item.id}

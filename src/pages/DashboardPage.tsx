@@ -1,16 +1,13 @@
 import { useNavigate } from 'react-router-dom'
-import { Settings, Trash2, Target, Utensils, ChevronRight } from 'lucide-react'
+import { Settings, Trash2, Target, Utensils, ChevronRight, Brain } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import TodayOverview from '../components/dashboard/TodayOverview'
 import AlertBanner from '../components/dashboard/AlertBanner'
+import MenuConfigurator from '../components/dashboard/MenuConfigurator'
 import DishCard from '../components/shared/DishCard'
 import MetricCard from '../components/shared/MetricCard'
 import LoadingSkeleton from '../components/shared/LoadingSkeleton'
 import PullRefreshIndicator from '../components/shared/PullRefreshIndicator'
-import { DISHES, getDishById } from '../data/dishes'
-import { FORECASTS } from '../data/forecasts'
-import { WEEKLY_WASTE_SUMMARY } from '../data/wasteLog'
-import { CURRENT_MONTH_IMPACT } from '../data/impact'
 import { useStore } from '../store/useStore'
 import { useSimulatedLoading } from '../hooks/useSimulatedLoading'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
@@ -34,8 +31,10 @@ function useDishPrepStatus(dishId: string): { prepStatus: PrepStatus; doneTrays:
 }
 
 function DishCardWithStatus({ dishId, onTap }: { dishId: string; onTap: () => void }) {
-  const dish = getDishById(dishId)
-  const forecast = FORECASTS.find((f) => f.dishId === dishId)
+  const dishes = useStore((s) => s.dishes)
+  const dish = dishes.find((d) => d.id === dishId)
+  const forecasts = useStore((s) => s.forecasts)
+  const forecast = forecasts.find((f) => f.dishId === dishId)
   const { prepStatus, doneTrays, totalTrays } = useDishPrepStatus(dishId)
 
   if (!dish || !forecast) return null
@@ -59,14 +58,21 @@ export default function DashboardPage() {
   const { loading, reload } = useSimulatedLoading()
   const { pulling, pullDistance, refreshing } = usePullToRefresh(reload)
 
-  const lowConfidenceAlerts = FORECASTS
+  const forecasts = useStore((s) => s.forecasts)
+  const dishes = useStore((s) => s.dishes)
+  const wasteSummary = useStore((s) => s.wasteSummary)
+  const impact = useStore((s) => s.impact)
+  const mlStatus = useStore((s) => s.mlStatus)
+  const menuConfigured = useStore((s) => s.menuConfigured)
+
+  const lowConfidenceAlerts = forecasts
     .filter((f) => f.confidence < 70)
     .map((f) => ({
-      dish: getDishById(f.dishId)?.name ?? f.dishId,
+      dish: dishes.find((d) => d.id === f.dishId)?.name ?? f.dishId,
       forecast: f,
     }))
 
-  const yesterdayWaste = WEEKLY_WASTE_SUMMARY.find((w) => w.date === '2026-03-18')
+  const yesterdayWaste = wasteSummary.find((w) => w.date === '2026-03-18')
   const yesterdayWasteKg = yesterdayWaste?.totalKg ?? 0
 
   return (
@@ -104,6 +110,21 @@ export default function DashboardPage() {
               onTap={() => navigate('/forecast')}
             />
 
+            {/* ML Menu Configurator — shows when model is trained */}
+            {mlStatus?.model_trained && (
+              <MenuConfigurator onConfigured={() => reload()} />
+            )}
+
+            {/* ML active indicator */}
+            {mlStatus?.model_trained && menuConfigured && dishes.length > 0 && (
+              <div className="flex items-center gap-2 px-3 py-2 bg-primary/5 rounded-xl">
+                <Brain size={16} className="text-primary" />
+                <span className="text-xs font-medium text-primary">
+                  ML predictions active — {dishes.length} dishes configured
+                </span>
+              </div>
+            )}
+
             {/* Today's dishes */}
             <section>
               <div className="flex items-center justify-between mb-3">
@@ -119,7 +140,7 @@ export default function DashboardPage() {
                 </button>
               </div>
               <div className="space-y-3">
-                {DISHES.map((dish) => (
+                {dishes.map((dish) => (
                   <DishCardWithStatus
                     key={dish.id}
                     dishId={dish.id}
@@ -144,12 +165,12 @@ export default function DashboardPage() {
                 <MetricCard
                   icon={<Target size={16} />}
                   label="Forecast Accuracy"
-                  value={`${CURRENT_MONTH_IMPACT.forecastAccuracy}%`}
+                  value={`${impact.forecastAccuracy}%`}
                 />
                 <MetricCard
                   icon={<Utensils size={16} />}
                   label="Redirected"
-                  value={`${CURRENT_MONTH_IMPACT.mealsRedirected}`}
+                  value={`${impact.mealsRedirected}`}
                   trend={{ value: '+12', positive: true }}
                 />
               </div>

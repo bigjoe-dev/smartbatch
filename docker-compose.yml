@@ -1,0 +1,14 @@
+services:
+  smartbatch:
+    build: .
+    container_name: smartbatch
+    ports:
+      - "8000:8000"
+    volumes:
+      - smartbatch-data:/app/data
+    environment:
+      - SMARTBATCH_DB_PATH=/app/data/smartbatch.db
+    restart: unless-stopped
+
+volumes:
+  smartbatch-data:

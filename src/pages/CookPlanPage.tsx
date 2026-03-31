@@ -9,8 +9,6 @@ import TrayCounter from '../components/shared/TrayCounter'
 import ConfidenceBadge from '../components/shared/ConfidenceBadge'
 import LoadingSkeleton from '../components/shared/LoadingSkeleton'
 import PullRefreshIndicator from '../components/shared/PullRefreshIndicator'
-import { DISHES, getDishById } from '../data/dishes'
-import { FORECASTS } from '../data/forecasts'
 import { useStore } from '../store/useStore'
 import { useSimulatedLoading } from '../hooks/useSimulatedLoading'
 import { usePullToRefresh } from '../hooks/usePullToRefresh'
@@ -18,6 +16,7 @@ import { usePullToRefresh } from '../hooks/usePullToRefresh'
 export default function CookPlanPage() {
   const navigate = useNavigate()
   const batches = useStore((s) => s.batches)
+  const dishes = useStore((s) => s.dishes)
   const [adjustingDish, setAdjustingDish] = useState<string | null>(null)
   const { loading, reload } = useSimulatedLoading()
   const { pulling, pullDistance, refreshing } = usePullToRefresh(reload)
@@ -70,7 +69,7 @@ export default function CookPlanPage() {
                 Dishes & Trays
               </h2>
 
-              {DISHES.map((dish) => (
+              {dishes.map((dish) => (
                 <DishBatchSection
                   key={dish.id}
                   dishId={dish.id}
@@ -102,8 +101,10 @@ function DishBatchSection({
   onAdjust: () => void
 }) {
   const batches = useStore((s) => s.batches)
-  const dish = getDishById(dishId)
-  const forecast = FORECASTS.find((f) => f.dishId === dishId)
+  const forecasts = useStore((s) => s.forecasts)
+  const dishes = useStore((s) => s.dishes)
+  const dish = dishes.find((d) => d.id === dishId)
+  const forecast = forecasts.find((f) => f.dishId === dishId)
 
   if (!dish || !forecast) return null
 
@@ -188,7 +189,8 @@ function LiveAdjustmentWrapper({
   batches: ReturnType<typeof useStore.getState>['batches']
   onClose: () => void
 }) {
-  const dish = getDishById(dishId)
+  const dishes = useStore((s) => s.dishes)
+  const dish = dishes.find((d) => d.id === dishId)
   const currentTrays = batches.filter(
     (b) => b.dishId === dishId && !b.isBackup
   ).length

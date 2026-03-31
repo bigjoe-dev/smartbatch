@@ -28,7 +28,8 @@ export default function LiveAdjustment({
   const [newCount, setNewCount] = useState(currentTrays)
   const [reason, setReason] = useState('')
   const adjustTrays = useStore((s) => s.adjustTrays)
-  const dish = getDishById(dishId)
+  const dishes = useStore((s) => s.dishes)
+  const dish = getDishById(dishId, dishes)
 
   const hasChanged = newCount !== currentTrays
   const canSave = hasChanged && reason !== ''

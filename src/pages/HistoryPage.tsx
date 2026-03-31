@@ -13,6 +13,7 @@ import {
 } from 'recharts'
 import PageHeader from '../components/layout/PageHeader'
 import { getDishById } from '../data/dishes'
+import { useStore } from '../store/useStore'
 
 // Generate 28 days of dummy history (4 weeks)
 interface DayHistory {
@@ -96,6 +97,7 @@ function groupByWeek(days: DayHistory[]): Array<{ label: string; days: DayHistor
 
 export default function HistoryPage() {
   const navigate = useNavigate()
+  const dishes = useStore((s) => s.dishes)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const weeks = groupByWeek(HISTORY)
   const selectedDay = HISTORY.find((d) => d.date === selectedDate)
@@ -189,7 +191,7 @@ export default function HistoryPage() {
             {/* Dish breakdown */}
             <div className="divide-y divide-neutral-100">
               {selectedDay.dishes.map((d) => {
-                const dish = getDishById(d.dishId)
+                const dish = getDishById(d.dishId, dishes)
                 const match = d.plannedTrays === d.actualTrays
                 return (
                   <div key={d.dishId} className="flex items-center justify-between py-2">
@@ -237,7 +239,7 @@ export default function HistoryPage() {
                 unit="%"
               />
               <Tooltip
-                formatter={(value: number) => [`${value}%`, 'Accuracy']}
+                formatter={(value) => [`${value}%`, 'Accuracy']}
                 contentStyle={{
                   borderRadius: 12,
                   border: 'none',

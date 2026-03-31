@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react'
 import { Minus, Plus, Check } from 'lucide-react'
-import { DISHES } from '../../data/dishes'
 import { useStore } from '../../store/useStore'
 import type { WasteReason } from '../../types'
 
@@ -18,6 +17,7 @@ interface WasteLogFormProps {
 }
 
 export default function WasteLogForm({ onSaved }: WasteLogFormProps) {
+  const dishes = useStore((s) => s.dishes)
   const [selectedDish, setSelectedDish] = useState<string | null>(null)
   const [kg, setKg] = useState(1)
   const [reason, setReason] = useState<WasteReason | null>(null)
@@ -53,7 +53,7 @@ export default function WasteLogForm({ onSaved }: WasteLogFormProps) {
           Select dish
         </label>
         <div className="grid grid-cols-2 gap-2">
-          {DISHES.map((dish) => (
+          {dishes.map((dish) => (
             <button
               key={dish.id}
               onClick={() => setSelectedDish(dish.id)}

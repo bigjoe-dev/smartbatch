@@ -1,5 +1,6 @@
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useMemo } from 'react'
 import { getDishById } from '../../data/dishes'
+import { useStore } from '../../store/useStore'
 
 interface DishPhase {
   label: string
@@ -22,7 +23,7 @@ const ROW_GAP = 6
 const HEADER_HEIGHT = 32
 const CURRENT_TIME = 9 * 60 + 45 // 09:45 for demo
 
-const DISH_TIMELINES: DishTimeline[] = [
+const STATIC_DISH_TIMELINES: DishTimeline[] = [
   {
     dishId: 'schweinebraten',
     phases: [
@@ -65,6 +66,21 @@ const DISH_TIMELINES: DishTimeline[] = [
   },
 ]
 
+/** Generate a staggered timeline for each unique dish in the cook plan */
+function buildDynamicTimelines(dishIds: string[]): DishTimeline[] {
+  return dishIds.map((dishId, idx) => {
+    const stagger = idx * 20 // stagger dishes by 20 min
+    return {
+      dishId,
+      phases: [
+        { label: 'Prep', start: stagger, end: stagger + 90, type: 'prep' as const },
+        { label: 'Cook', start: stagger + 90, end: stagger + 210, type: 'cook' as const },
+        { label: 'Hold', start: stagger + 210, end: 420, type: 'hold' as const },
+      ],
+    }
+  })
+}
+
 const PHASE_COLORS: Record<string, string> = {
   prep: 'bg-accent/70',
   cook: 'bg-primary',
@@ -75,6 +91,22 @@ const HOURS = [7, 8, 9, 10, 11, 12, 13, 14]
 
 export default function CookPlanTimeline() {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const dishes = useStore((s) => s.dishes)
+  const batches = useStore((s) => s.batches)
+
+  // Build timelines from cook plan dishes; fall back to static data
+  const dishTimelines = useMemo(() => {
+    if (batches && batches.length > 0) {
+      const uniqueDishIds = [...new Set(batches.map((b) => b.dishId))] as string[]
+      // Check whether these are the original simulated dishes
+      const isStatic = STATIC_DISH_TIMELINES.some((s) => uniqueDishIds.includes(s.dishId))
+      if (isStatic) {
+        return STATIC_DISH_TIMELINES.filter((s) => uniqueDishIds.includes(s.dishId))
+      }
+      return buildDynamicTimelines(uniqueDishIds)
+    }
+    return STATIC_DISH_TIMELINES
+  }, [batches])
 
   // Scroll to current time on mount
   useEffect(() => {
@@ -86,7 +118,7 @@ export default function CookPlanTimeline() {
 
   const nowOffset = (CURRENT_TIME - TIMELINE_START) * PX_PER_MINUTE
   const totalHeight =
-    HEADER_HEIGHT + DISH_TIMELINES.length * (ROW_HEIGHT + ROW_GAP) + 8
+    HEADER_HEIGHT + dishTimelines.length * (ROW_HEIGHT + ROW_GAP) + 8
 
   return (
     <div className="bg-surface rounded-2xl shadow-sm overflow-hidden">
@@ -94,8 +126,8 @@ export default function CookPlanTimeline() {
         {/* Dish labels - fixed column */}
         <div className="shrink-0 w-28 border-r border-neutral-100">
           <div style={{ height: HEADER_HEIGHT }} className="border-b border-neutral-100" />
-          {DISH_TIMELINES.map((dt) => {
-            const dish = getDishById(dt.dishId)
+          {dishTimelines.map((dt) => {
+            const dish = getDishById(dt.dishId, dishes)
             return (
               <div
                 key={dt.dishId}
@@ -135,7 +167,7 @@ export default function CookPlanTimeline() {
             })}
 
             {/* Dish phase bars */}
-            {DISH_TIMELINES.map((dt, rowIdx) => (
+            {dishTimelines.map((dt, rowIdx) => (
               <div key={dt.dishId}>
                 {dt.phases.map((phase) => {
                   const left = phase.start * PX_PER_MINUTE

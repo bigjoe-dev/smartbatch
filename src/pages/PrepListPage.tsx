@@ -16,6 +16,8 @@ export default function PrepListPage() {
   const togglePrepItem = useStore((s) => s.togglePrepItem)
   const [flashId, setFlashId] = useState<string | null>(null)
 
+  const dishes = useStore((s) => s.dishes)
+
   const totalItems = prepItems.length
   const completedItems = prepItems.filter((p) => p.completed).length
   const progress = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0
@@ -111,7 +113,7 @@ export default function PrepListPage() {
               <div className="space-y-3">
                 {blockItems.map((item) => {
                   const dishNames = item.associatedDishes
-                    .map((id) => getDishById(id)?.name.split(' ')[0] ?? id)
+                    .map((id) => getDishById(id, dishes)?.name.split(' ')[0] ?? id)
                     .join(', ')
 
                   return (

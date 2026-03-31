@@ -1,9 +1,9 @@
 import { TrendingDown, Euro, Leaf, Heart } from 'lucide-react'
 import MetricCard from '../shared/MetricCard'
-import { CURRENT_MONTH_IMPACT } from '../../data/impact'
+import { useStore } from '../../store/useStore'
 
 export default function ImpactDashboard() {
-  const m = CURRENT_MONTH_IMPACT
+  const m = useStore((s) => s.impact)
 
   return (
     <div className="grid grid-cols-2 gap-3">

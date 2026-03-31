@@ -55,6 +55,11 @@ export const DISHES: Dish[] = [
   },
 ]
 
-export function getDishById(id: string): Dish | undefined {
+export function getDishById(id: string, extraDishes?: Dish[]): Dish | undefined {
+  // Check extra dishes first (e.g. ML-generated), then fall back to static
+  if (extraDishes) {
+    const found = extraDishes.find((d) => d.id === id)
+    if (found) return found
+  }
   return DISHES.find((d) => d.id === id)
 }

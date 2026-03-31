@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Check, RefreshCw, Database, CheckCircle2, Unplug } from 'lucide-react'
 import PageHeader from '../components/layout/PageHeader'
 import Toast from '../components/shared/Toast'
-import { DISHES } from '../data/dishes'
+import { useStore } from '../store/useStore'
 import { useToast } from '../hooks/useToast'
 
 interface FormState {
@@ -30,6 +30,7 @@ const EQUIPMENT = [
 export default function SettingsPage() {
   const navigate = useNavigate()
   const toast = useToast()
+  const dishes = useStore((s) => s.dishes)
   const [form, setForm] = useState<FormState>({
     name: 'TU Munich Mensa Garching',
     capacity: '1200',
@@ -148,7 +149,7 @@ export default function SettingsPage() {
         {/* Tray defaults */}
         <Section title="Tray Sizes (Default)">
           <div className="space-y-2">
-            {DISHES.map((dish) => (
+            {dishes.map((dish) => (
               <div
                 key={dish.id}
                 className="flex items-center justify-between py-2 border-b border-neutral-100 last:border-0"
@@ -194,6 +195,24 @@ export default function SettingsPage() {
           <Check size={18} />
           Save
         </button>
+
+        {/* Admin links */}
+        <Section title="Administration">
+          <button
+            onClick={() => navigate('/admin')}
+            className="w-full h-12 bg-neutral-900/5 text-neutral-900/70 font-medium rounded-xl text-sm flex items-center justify-center gap-2 tap-feedback hover:bg-neutral-900/10 transition-colors"
+          >
+            <Database size={16} />
+            Admin Panel
+          </button>
+          <button
+            onClick={() => navigate('/setup')}
+            className="w-full h-12 bg-primary/10 text-primary font-medium rounded-xl text-sm flex items-center justify-center gap-2 tap-feedback hover:bg-primary/20 transition-colors"
+          >
+            <RefreshCw size={16} />
+            Setup Wizard (Upload / Re-train)
+          </button>
+        </Section>
       </div>
 
       <Toast

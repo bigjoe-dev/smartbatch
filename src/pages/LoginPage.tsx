@@ -13,10 +13,16 @@ const DEMO_USER: User = {
 export default function LoginPage() {
   const navigate = useNavigate()
   const login = useStore((s) => s.login)
+  const mlStatus = useStore((s) => s.mlStatus)
 
   function handleDemoLogin() {
     login(DEMO_USER)
-    navigate('/dashboard', { replace: true })
+    // If no ML model has been trained yet, go to setup wizard first
+    if (!mlStatus?.model_trained) {
+      navigate('/setup', { replace: true })
+    } else {
+      navigate('/dashboard', { replace: true })
+    }
   }
 
   return (

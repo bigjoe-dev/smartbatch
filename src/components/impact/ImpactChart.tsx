@@ -7,24 +7,23 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import { WEEKLY_IMPACT } from '../../data/impact'
-
-// Reverse to chronological order (oldest first)
-const CHART_DATA = [...WEEKLY_IMPACT].reverse()
+import { useStore } from '../../store/useStore'
 
 interface TrendChartProps {
   title: string
-  dataKey: keyof (typeof CHART_DATA)[0]
+  dataKey: string
   color: string
   unit: string
 }
 
 export default function ImpactChart({ title, dataKey, color, unit }: TrendChartProps) {
+  const weeklyImpact = useStore((s) => s.weeklyImpact)
+  const chartData = [...weeklyImpact].reverse()
   return (
     <div className="bg-surface rounded-2xl shadow-sm p-4">
       <h3 className="text-base font-bold text-neutral-900 mb-3">{title}</h3>
       <ResponsiveContainer width="100%" height={180}>
-        <AreaChart data={CHART_DATA}>
+        <AreaChart data={chartData}>
           <defs>
             <linearGradient id={`grad-${dataKey}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={color} stopOpacity={0.2} />
@@ -45,7 +44,7 @@ export default function ImpactChart({ title, dataKey, color, unit }: TrendChartP
             width={50}
           />
           <Tooltip
-            formatter={(value: number) => [`${value} ${unit}`, title]}
+            formatter={(value) => [`${value} ${unit}`, title]}
             contentStyle={{
               borderRadius: 12,
               border: 'none',

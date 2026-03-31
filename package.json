@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "./start.sh",
+    "dev:frontend": "vite",
+    "dev:backend": "cd backend && source .venv/bin/activate && python -m uvicorn backend.main:app --reload --port 8000",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

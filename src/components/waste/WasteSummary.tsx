@@ -20,6 +20,8 @@ export default function WasteSummary() {
   const removeWasteEntry = useStore((s) => s.removeWasteEntry)
   const currentDate = useStore((s) => s.currentDate)
 
+  const dishes = useStore((s) => s.dishes)
+
   const todayEntries = wasteEntries.filter((e) => e.date === currentDate)
   const totalKg = todayEntries.reduce((sum, e) => sum + e.kg, 0)
   const totalCost = totalKg * COST_PER_KG
@@ -75,7 +77,7 @@ export default function WasteSummary() {
             {todayEntries.map((entry) => (
               <SwipeableEntry
                 key={entry.id}
-                dishName={getDishById(entry.dishId)?.name ?? entry.dishId}
+                dishName={getDishById(entry.dishId, dishes)?.name ?? entry.dishId}
                 kg={entry.kg}
                 reason={REASON_LABELS[entry.reason] ?? entry.reason}
                 time={formatTime(entry.timestamp)}
